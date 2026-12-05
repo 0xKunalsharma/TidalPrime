@@ -1,6 +1,7 @@
 # Prime Tide 🌊🔢
 
 ![Tide Prime](ugly.png)
+(Tnx Gimp on arch)
 
 **A stochastic gridworld RL environment built in pure JAX amd depression.**
 
