@@ -1,4 +1,7 @@
 # Prime Tide 🌊🔢
+
+![Tide Prime](https://raw.githubusercontent.com/0xKunalsharma/TidalPrimes/main/assets/tide-prime-banner.png)
+
 **A stochastic gridworld RL environment built in pure JAX.**
 
 ## 📖 Overview
@@ -57,7 +60,7 @@ def render(env):
     ax.scatter(cols, rows, color='gold', marker='*', s=300, label='Active Primes', edgecolors='black')
     
     # 5. Draw the AGENT
-    # pos is [row, col], but scatter takes (x, y) which is (col, row)
+    # pos is [row, col], but scatter stars (x, y) as (col, row)
     agent_r, agent_c = env['pos'][0], env['pos'][1]
     ax.scatter(agent_c, agent_r, color='red', marker='X', s=200, label='Agent')
     
