@@ -1,5 +1,36 @@
-# TidalPrimes
-Prime Tide is a custom Reinforcement Learning environment designed to test adaptive spatial reasoning. The agent navigates a 10x10 grid populated with descending numbers (100 to 1). The goal is to collect 35 points by stepping on active prime numbers.
+# Prime Tide 🌊🔢
+**A stochastic gridworld RL environment built in pure JAX.**
+
+## 📖 Overview
+`Prime Tide` is a custom Reinforcement Learning environment designed to test adaptive spatial reasoning. The agent navigates a 10x10 grid populated with descending numbers (100 to 1). The goal is to collect 35 points by stepping on active prime numbers.
+
+The catch? **The Prime Tide.** 
+The environment uses a dynamically shifting probability distribution for spawning targets:
+- **Even Steps:** Prime spawn probability is inversely proportional to the prime's value (`P ∝ 1/p`). Small primes (2, 3, 5, 7) flood the bottom-right corner of the grid.
+- **Odd Steps:** The distribution flips (`P ∝ p`). Large primes (89, 97) dominate the top-left corner.
+
+The agent must learn to anticipate the "tide" and sprint across the grid to catch the most probable primes before they shift.
+
+## 🛠️ Tech Stack
+- **Pure JAX / JAX NumPy:** 100% functional state management.
+- **Zero Mutation:** State is passed via immutable dictionaries.
+- **JIT Compiled:** The entire `step()` and `reset()` functions are compiled via `@jax.jit` for extreme speed.
+- **RNG Splitting:** Careful PRNG key threading for parallelization-ready randomness.
+
+## 🧠 The Core Logic
+The environment relies on custom mathematical weighting to generate the target primes:
+```python
+# Small primes favored
+weight_small = 1.0 / PRIMES
+prob_small = weight_small / jnp.sum(weight_small)
+
+# Large primes favored
+weight_large = PRIMES
+prob_large = weight_large / jnp.sum(weight_large)
+
+
+
+#------------------------------------------------------------------------------------------
 
 ## The Visualizer Code
 import matplotlib.pyplot as plt
