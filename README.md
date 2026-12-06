@@ -1,26 +1,24 @@
-# Prime Tide 🌊🔢
+# Prime Tide
 
 ![Tide Prime](ugly.png)
 (Tnx Gimp on arch)
 
-**A stochastic gridworld RL environment built in pure JAX and depression.**
+A stochastic gridworld RL environment in pure JAX and depression. ( ´•̥̥̥ω•̥̥̥` )
 
-## 📖 Overview
+## What it is
 
-`Prime Tide` is a custom reinforcement learning environment designed to test adaptive spatial reasoning. The agent navigates a 10x10 grid populated with descending numbers (100 to 1). The goal is to collect 35 points by stepping on active prime numbers.
+10x10 grid, numbers descending 100 → 1. The agent collects 35 points by stepping on active primes.
 
-The catch? **The Prime Tide.**
+The catch is the tide. Which primes are active follows a distribution that flips every step:
 
-The environment uses a dynamically shifting probability distribution for spawning targets:
+- Even steps: spawn probability favors small primes (`P ∝ 1/p`) — 2, 3, 5, 7 flood the bottom-right corner.
+- Odd steps: it flips (`P ∝ p`) — 89, 97 dominate the top-left.
 
-- **Even steps:** prime spawn probability is inversely proportional to the prime's value (`P ∝ 1/p`). Small primes (2, 3, 5, 7) flood the bottom-right corner of the grid.
-- **Odd steps:** the distribution flips (`P ∝ p`). Large primes (89, 97) dominate the top-left corner.
+Learn the tide, or collect nothing.
 
-The agent must learn to anticipate the tide and sprint across the grid to catch the most probable primes before they shift.
+## Usage
 
-## 🚀 Usage
-
-Clone the repository, then import the environment helpers directly — the package `__init__.py` re-exports the public API:
+Clone the repo, then import the helpers directly (the package `__init__.py` re-exports the API):
 
 ```python
 import jax
@@ -30,18 +28,15 @@ state = reset(jax.random.PRNGKey(0))
 state, reward, done = step(state, action=1)
 ```
 
-Actions are `0=left`, `1=right`, `2=up`, and `3=down`.
+Actions: `0=left`, `1=right`, `2=up`, `3=down`.
 
-## 🛠️ Tech Stack
+## How it ticks
 
-- **Pure JAX / JAX NumPy** — 100% functional state management.
-- **Zero mutation** — state is passed via immutable dictionaries.
-- **JIT compiled** — `step()`, `reset()` and the reward locator are compiled via `@jax.jit` (aliased as `jp` in source) for speed.
-- **RNG splitting** — careful PRNG key threading for parallelization-ready randomness.
+- Pure JAX, functional state, immutable dicts.
+- `step()`, `reset()` and the reward locator sit under `@jax.jit` (imported as `jp` in source — don't ask).
+- PRNG keys threaded properly, so parallel runs don't share randomness.
 
-## 🧠 The Core Logic
-
-The environment relies on custom mathematical weighting to generate the target primes:
+## The core weighting
 
 ```python
 # Small primes favored
@@ -53,7 +48,7 @@ weight_large = PRIMES
 prob_large = weight_large / jnp.sum(weight_large)
 ```
 
-## 🎨 Visualizer
+## Visualizer
 
 Live matplotlib rendering — active primes as gold stars, agent as a red X:
 
@@ -67,15 +62,12 @@ def render(env):
 
     fig, ax = plt.subplots(figsize=(6, 6))
 
-    # Draw the base grid (100 down to 1)
     ax.imshow(env['grid'], cmap='Blues', alpha=0.5)
 
-    # Draw the ACTIVE PRIMES as gold stars
     active_mask = jnp.isin(env['grid'], env['active_primes'])
     rows, cols = jnp.where(active_mask)
     ax.scatter(cols, rows, color='gold', marker='*', s=300, label='Active Primes', edgecolors='black')
 
-    # Draw the AGENT (pos is [row, col], so scatter uses (col, row))
     agent_r, agent_c = env['pos'][0], env['pos'][1]
     ax.scatter(agent_c, agent_r, color='red', marker='X', s=200, label='Agent')
 
